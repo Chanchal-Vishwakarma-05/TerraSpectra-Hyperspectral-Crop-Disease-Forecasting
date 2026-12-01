@@ -1,7 +1,6 @@
 
 import React, { useEffect, useState } from "react";
 import { getDashboardStats } from "./services/api";
-import FarmMap from "./components/FarmMap";
 import LayerControl from "./components/LayerControl";
 import TerraSpectraMapPanel from "./components/TerraSpectraMapPanel";
 
@@ -11,6 +10,7 @@ import {
   MapPin,
   Satellite,
   ShieldAlert,
+  RefreshCw,
 } from "lucide-react";
 
 import "./index.css";
@@ -31,17 +31,17 @@ function StatCard({ title, value, subtitle, icon: Icon }) {
 
 export default function App() {
   const [layers, setLayers] = useState({
-  healthy: true,
-  stressed: true,
-  boundary: true,
-});
+    healthy: true,
+    stressed: true,
+    boundary: true,
+  });
 
-const [stats, setStats] = useState(null);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState("");
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-useEffect(() => {
-  async function loadDashboard() {
+  // Fetch dashboard statistics
+  const refreshDashboard = async () => {
     try {
       setLoading(true);
       setError("");
@@ -50,20 +50,23 @@ useEffect(() => {
       setStats(data);
     } catch (err) {
       console.error("Dashboard API error:", err);
-      setError(err.message || "Unable to load dashboard data");
+      setError(err.message || "Unable to load dashboard data.");
     } finally {
       setLoading(false);
     }
-  }
+  };
 
-  loadDashboard();
-}, []);
+  // Initial dashboard API request
+  useEffect(() => {
+    refreshDashboard();
+  }, []);
 
   return (
     <div className="dashboard">
       <aside className="sidebar">
         <div className="brand">
           <Satellite size={30} />
+
           <div>
             <h2>TerraSpectra</h2>
             <span>AGRICULTURAL INTELLIGENCE</span>
@@ -91,18 +94,34 @@ useEffect(() => {
             <p>Hyperspectral Agricultural Monitoring Platform</p>
           </div>
 
-          <div className="location">
-            <MapPin size={17} />
-            Indore, Madhya Pradesh
+          <div className="topbar-actions">
+            <div className="location">
+              <MapPin size={17} />
+              Indore, Madhya Pradesh
+            </div>
+
+            <button
+              className="refresh-button"
+              onClick={refreshDashboard}
+              disabled={loading}
+            >
+              <RefreshCw
+                size={16}
+                className={loading ? "spinning" : ""}
+              />
+              {loading ? "Refreshing..." : "Refresh Data"}
+            </button>
           </div>
         </header>
 
-        
+        {/* Dashboard Statistics */}
         <section className="stats-grid">
           <StatCard
             title="Total Datasets"
             value={
-              loading ? "Loading..." : stats?.total_datasets ?? 0
+              loading && !stats
+                ? "Loading..."
+                : stats?.total_datasets ?? 0
             }
             subtitle="Uploaded hyperspectral datasets"
             icon={Leaf}
@@ -111,7 +130,9 @@ useEffect(() => {
           <StatCard
             title="Processed Datasets"
             value={
-              loading ? "Loading..." : stats?.processed_datasets ?? 0
+              loading && !stats
+                ? "Loading..."
+                : stats?.processed_datasets ?? 0
             }
             subtitle="Successfully marked processed"
             icon={Satellite}
@@ -120,7 +141,9 @@ useEffect(() => {
           <StatCard
             title="Pending Datasets"
             value={
-              loading ? "Loading..." : stats?.pending_datasets ?? 0
+              loading && !stats
+                ? "Loading..."
+                : stats?.pending_datasets ?? 0
             }
             subtitle="Awaiting processing"
             icon={Activity}
@@ -129,7 +152,9 @@ useEffect(() => {
           <StatCard
             title="Total Predictions"
             value={
-              loading ? "Loading..." : stats?.total_predictions ?? 0
+              loading && !stats
+                ? "Loading..."
+                : stats?.total_predictions ?? 0
             }
             subtitle="Model prediction records"
             icon={ShieldAlert}
@@ -142,7 +167,7 @@ useEffect(() => {
           </div>
         )}
 
-
+        {/* Farm Monitoring */}
         <section className="map-section">
           <div className="section-heading">
             <div>
@@ -167,7 +192,7 @@ useEffect(() => {
 
         <footer>
           TerraSpectra | Hyperspectral Crop Intelligence
-          <span>Week 1 Development</span>
+          <span>Week 2 – Backend Integration</span>
         </footer>
       </main>
     </div>
