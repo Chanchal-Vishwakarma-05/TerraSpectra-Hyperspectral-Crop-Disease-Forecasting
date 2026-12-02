@@ -1,12 +1,16 @@
 
-import React from "react";
-import FarmMap from "./components/FarmMap";
+import React, { useEffect, useState } from "react";
+import { getDashboardStats } from "./services/api";
+import LayerControl from "./components/LayerControl";
+import TerraSpectraMapPanel from "./components/TerraSpectraMapPanel";
+
 import {
   Activity,
   Leaf,
   MapPin,
   Satellite,
-  ShieldAlert
+  ShieldAlert,
+  RefreshCw,
 } from "lucide-react";
 
 import "./index.css";
@@ -20,21 +24,49 @@ function StatCard({ title, value, subtitle, icon: Icon }) {
       </div>
 
       <h2>{value}</h2>
-
       <p>{subtitle}</p>
     </div>
   );
 }
 
 export default function App() {
+  const [layers, setLayers] = useState({
+    healthy: true,
+    stressed: true,
+    boundary: true,
+  });
+
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch dashboard statistics
+  const refreshDashboard = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getDashboardStats();
+      setStats(data);
+    } catch (err) {
+      console.error("Dashboard API error:", err);
+      setError(err.message || "Unable to load dashboard data.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Initial dashboard API request
+  useEffect(() => {
+    refreshDashboard();
+  }, []);
 
   return (
     <div className="dashboard">
-
       <aside className="sidebar">
-
         <div className="brand">
           <Satellite size={30} />
+
           <div>
             <h2>TerraSpectra</h2>
             <span>AGRICULTURAL INTELLIGENCE</span>
@@ -53,81 +85,116 @@ export default function App() {
           <Activity size={17} />
           <span>System Operational</span>
         </div>
-
       </aside>
 
       <main className="main-content">
-
         <header className="topbar">
           <div>
             <h1>Crop Intelligence Dashboard</h1>
             <p>Hyperspectral Agricultural Monitoring Platform</p>
           </div>
 
-          <div className="location">
-            <MapPin size={17} />
-            Indore, Madhya Pradesh
+          <div className="topbar-actions">
+            <div className="location">
+              <MapPin size={17} />
+              Indore, Madhya Pradesh
+            </div>
+
+            <button
+              className="refresh-button"
+              onClick={refreshDashboard}
+              disabled={loading}
+            >
+              <RefreshCw
+                size={16}
+                className={loading ? "spinning" : ""}
+              />
+              {loading ? "Refreshing..." : "Refresh Data"}
+            </button>
           </div>
         </header>
 
+        {/* Dashboard Statistics */}
         <section className="stats-grid">
-
           <StatCard
-            title="Total Farm Area"
-            value="1,000 Acres"
-            subtitle="Demo monitoring area"
+            title="Total Datasets"
+            value={
+              loading && !stats
+                ? "Loading..."
+                : stats?.total_datasets ?? 0
+            }
+            subtitle="Uploaded hyperspectral datasets"
             icon={Leaf}
           />
 
           <StatCard
-            title="Spectral Bands"
-            value="200+"
-            subtitle="Hyperspectral imaging"
+            title="Processed Datasets"
+            value={
+              loading && !stats
+                ? "Loading..."
+                : stats?.processed_datasets ?? 0
+            }
+            subtitle="Successfully marked processed"
             icon={Satellite}
           />
 
           <StatCard
-            title="Healthy Area"
-            value="85.5%"
-            subtitle="Illustrative demo metric"
+            title="Pending Datasets"
+            value={
+              loading && !stats
+                ? "Loading..."
+                : stats?.pending_datasets ?? 0
+            }
+            subtitle="Awaiting processing"
             icon={Activity}
           />
 
           <StatCard
-            title="At-Risk Area"
-            value="145 Acres"
-            subtitle="Illustrative demo metric"
+            title="Total Predictions"
+            value={
+              loading && !stats
+                ? "Loading..."
+                : stats?.total_predictions ?? 0
+            }
+            subtitle="Model prediction records"
             icon={ShieldAlert}
           />
-
         </section>
 
-        <section className="map-section">
+        {error && (
+          <div className="api-error">
+            Backend connection failed: {error}
+          </div>
+        )}
 
+        {/* Farm Monitoring */}
+        <section className="map-section">
           <div className="section-heading">
             <div>
               <h2>Geospatial Farm Monitoring</h2>
-              <p>Satellite view and agricultural field boundaries</p>
+              <p>
+                Satellite imagery with interactive crop-condition overlays
+              </p>
             </div>
 
-            <span className="live-status">
-              DEMO MODE
-            </span>
+            <span className="live-status">DEMO MODE</span>
           </div>
+
+          <LayerControl
+            layers={layers}
+            onLayerChange={setLayers}
+          />
 
           <div className="map-container">
-            <FarmMap />
+            <TerraSpectraMapPanel visibility={layers} />
           </div>
-
         </section>
 
         <footer>
           TerraSpectra | Hyperspectral Crop Intelligence
-          <span>Week 1 Development</span>
+          <span>Week 2 – Backend Integration</span>
         </footer>
-
       </main>
-
     </div>
   );
 }
