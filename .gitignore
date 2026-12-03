@@ -1,41 +1,45 @@
 
-# Python cache files
+# Python
 __pycache__/
-*.py[cod]
-
-# Virtual environments
-venv/
+*.pyc
 .venv/
-env/
+venv/
 
-# Environment variables and secrets
+# Machine learning data
+ml-engine/data/raw/
+ml-engine/data/processed/
+ml-engine/outputs/
+*.pkl
+*.pt
+*.pth
+*.onnx
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Environment variables
 .env
 .env.*
+!.env.example
 
-# Jupyter Notebook
-.ipynb_checkpoints/
-
-# Dataset files
-data/raw/
-*.csv
-*.xlsx
-*.h5
-*.hdf5
-*.npy
-*.npz
-
-# Trained models
-models/*.pkl
-models/*.joblib
-models/*.pt
-
-# IDE files
+# IDE
 .vscode/
 .idea/
 
-# Operating system files
+# System
 .DS_Store
 Thumbs.db
+<<<<<<< HEAD
+<<<<<<< HEAD
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.env
+=======
+=======
+>>>>>>> 52caeb950f64049233d95a980e9996c2fd4351b3
 
 # Logs
 *.log
@@ -46,4 +50,9 @@ node_modules/
 venv/
 .env
 uploads/
+<<<<<<< HEAD
 dataset_status.json
+>>>>>>> 366912d12e0f2fd28bd5cc7514291d20aa2e2283
+=======
+dataset_status.json
+>>>>>>> 52caeb950f64049233d95a980e9996c2fd4351b3
