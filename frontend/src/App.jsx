@@ -110,6 +110,14 @@ export default function App() {
                 className={loading ? "spinning" : ""}
               />
               {loading ? "Refreshing..." : "Refresh Data"}
+              {error && (
+                <div className="error-message">
+                  <p>{error}</p>
+                  <button onClick={refreshDashboard}>
+                    Retry Connection
+                  </button>
+                </div>
+              )}
             </button>
           </div>
         </header>

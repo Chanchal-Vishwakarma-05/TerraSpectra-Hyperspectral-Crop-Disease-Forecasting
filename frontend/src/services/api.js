@@ -1,22 +1,52 @@
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
 export async function getDashboardStats() {
-  const response = await fetch(`${API_BASE_URL}/dashboard/stats`);
+  const controller = new AbortController();
 
-  if (!response.ok) {
-    throw new Error(`Dashboard API failed: ${response.status}`);
+  const timeoutId = setTimeout(() => {
+    controller.abort();
+  }, 10000);
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/dashboard/stats`, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `Dashboard API error: ${response.status} ${response.statusText}`
+      );
+    }
+
+    const data = await response.json();
+
+    const requiredFields = [
+      "total_datasets",
+      "processed_datasets",
+      "pending_datasets",
+      "total_predictions",
+    ];
+
+    for (const field of requiredFields) {
+      if (typeof data[field] !== "number") {
+        throw new Error(`Invalid dashboard response: missing ${field}`);
+      }
+    }
+
+    return data;
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error("Request timed out. Please check your backend.");
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  return response.json();
-}
-
-export async function getDatasets() {
-  const response = await fetch(`${API_BASE_URL}/dataset/list`);
-
-  if (!response.ok) {
-    throw new Error(`Dataset API failed: ${response.status}`);
-  }
-
-  return response.json();
 }
