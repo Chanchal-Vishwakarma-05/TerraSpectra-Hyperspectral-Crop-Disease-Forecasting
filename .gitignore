@@ -30,8 +30,29 @@ frontend/dist/
 # System
 .DS_Store
 Thumbs.db
+<<<<<<< HEAD
+<<<<<<< HEAD
 .venv/
 **/.venv/
 __pycache__/
 *.py[cod]
 .env
+=======
+=======
+>>>>>>> 52caeb950f64049233d95a980e9996c2fd4351b3
+
+# Logs
+*.log
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+venv/
+.env
+uploads/
+<<<<<<< HEAD
+dataset_status.json
+>>>>>>> 366912d12e0f2fd28bd5cc7514291d20aa2e2283
+=======
+dataset_status.json
+>>>>>>> 52caeb950f64049233d95a980e9996c2fd4351b3
