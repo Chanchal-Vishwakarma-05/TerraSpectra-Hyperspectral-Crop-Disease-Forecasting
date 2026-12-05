@@ -57,3 +57,18 @@ The backend supports:
 
 ## Status
 Project setup and development started.
+## API Endpoints
+
+The backend provides the following API operations:
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | Check backend status |
+| `/health` | GET | Check API health |
+| `/dataset/list` | GET | Retrieve uploaded datasets |
+| `/prediction/predict` | POST | Generate crop disease prediction |
+
+## How to Run the Backend
+
+```bash
+python -m uvicorn backend.main:app --reload
