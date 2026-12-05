@@ -1,6 +1,5 @@
-
 import React, { useEffect, useState } from "react";
-import { getDashboardStats } from "./services/api";
+import { getDashboardStats, predictCropDisease } from "./services/api";
 import LayerControl from "./components/LayerControl";
 import TerraSpectraMapPanel from "./components/TerraSpectraMapPanel";
 
@@ -14,7 +13,6 @@ import {
 } from "lucide-react";
 
 import "./index.css";
-
 function StatCard({ title, value, subtitle, icon: Icon }) {
   return (
     <div className="stat-card">
@@ -39,6 +37,9 @@ export default function App() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [prediction, setPrediction] = useState(null);
+const [predictLoading, setPredictLoading] = useState(false);
+const [predictError, setPredictError] = useState("");
 
   // Fetch dashboard statistics
   const refreshDashboard = async () => {
@@ -55,6 +56,50 @@ export default function App() {
       setLoading(false);
     }
   };
+  const runPrediction = async () => {
+  try {
+    setPredictLoading(true);
+    setPredictError("");
+    setPrediction(null);
+
+    const response = await fetch(
+      "/hyperspectral_features.csv"
+    );
+
+    if (!response.ok) {
+      throw new Error("Feature CSV could not be loaded.");
+    }
+
+    const csvText = await response.text();
+    const rows = csvText.trim().split(/\r?\n/);
+    const headers = rows[0].split(",");
+
+    const featureIndexes = headers
+      .map((header, index) =>
+        header.startsWith("mean_band_") ||
+        header.startsWith("std_band_")
+          ? index
+          : -1
+      )
+      .filter(index => index !== -1);
+
+    const values = rows[1].split(",");
+    const features = featureIndexes.map(index =>
+      Number(values[index])
+    );
+
+    if (features.length !== 408 || features.some(value => !Number.isFinite(value))) {
+      throw new Error("Invalid feature data.");
+    }
+
+    const result = await predictCropDisease(features);
+    setPrediction(result);
+  } catch (error) {
+    setPredictError(error.message);
+  } finally {
+    setPredictLoading(false);
+  }
+};
 
   // Initial dashboard API request
   useEffect(() => {
@@ -166,6 +211,30 @@ export default function App() {
             Backend connection failed: {error}
           </div>
         )}
+        <section className="prediction-section">
+  <div className="section-heading">
+    <div>
+      <h2>Crop Disease Prediction</h2>
+      <p>Hyperspectral ML-based pathogen prediction</p>
+    </div>
+  </div>
+
+  <button onClick={runPrediction} disabled={predictLoading}>
+    {predictLoading ? "Analyzing..." : "Run Prediction"}
+  </button>
+
+  {predictError && (
+    <div className="api-error">{predictError}</div>
+  )}
+
+  {prediction && (
+    <div className="stat-card">
+      <h3>Predicted Pathogen</h3>
+      <h2>{prediction.predicted_pathogen}</h2>
+      <p>Model: {prediction.model_type}</p>
+    </div>
+  )}
+</section>
 
         {/* Farm Monitoring */}
         <section className="map-section">
