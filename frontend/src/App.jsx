@@ -427,7 +427,7 @@ export default function App() {
         {/* FOOTER */}
         <footer className="dashboard-footer">
           <span>TerraSpectra | Hyperspectral Crop Intelligence</span>
-          <span>Week 2 – Backend Integration</span>
+          <span>Week 3 – Backend Integration</span>
         </footer>
       </main>
     </div>
