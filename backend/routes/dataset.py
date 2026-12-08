@@ -5,6 +5,8 @@ from backend.services.data_service import (
     get_dataset_status,
 )
 from fastapi import APIRouter, UploadFile, File, HTTPException
+from backend.services.raster_service import inspect_raster
+from backend.services.preprocessing_service import preprocess_raster
 from pathlib import Path
 import shutil
 
@@ -134,3 +136,83 @@ def mark_dataset_processed(filename: str):
         "status": "processed",
         "message": "Dataset status updated successfully"
     }
+
+
+@router.get("/metadata/{filename}")
+def get_dataset_metadata(filename: str):
+    safe_filename = Path(filename).name
+
+    if safe_filename != filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid filename."
+        )
+
+    file_path = UPLOAD_DIR / safe_filename
+
+    if not file_path.exists() or not file_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset not found."
+        )
+
+    if file_path.suffix.lower() not in {".tif", ".tiff"}:
+        raise HTTPException(
+            status_code=400,
+            detail="Metadata inspection currently supports GeoTIFF files only."
+        )
+
+    try:
+        return {
+            "success": True,
+            "metadata": inspect_raster(file_path)
+        }
+    except Exception as error:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unable to inspect raster: {error}"
+        )
+
+
+@router.post("/process/{filename}")
+def process_dataset(filename: str):
+    safe_filename = Path(filename).name
+
+    if safe_filename != filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid filename."
+        )
+
+    input_path = UPLOAD_DIR / safe_filename
+
+    if not input_path.exists() or not input_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset not found."
+        )
+
+    if input_path.suffix.lower() not in {".tif", ".tiff"}:
+        raise HTTPException(
+            status_code=400,
+            detail="Only GeoTIFF processing is supported."
+        )
+
+    try:
+        result = preprocess_raster(input_path)
+
+        update_dataset_status(safe_filename, "processed")
+
+        return {
+            "success": True,
+            "message": "Dataset preprocessing completed.",
+            "result": result,
+        }
+
+    except Exception as error:
+        update_dataset_status(safe_filename, "failed")
+
+        raise HTTPException(
+            status_code=422,
+            detail=f"Dataset processing failed: {error}"
+        )
