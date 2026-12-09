@@ -9,19 +9,26 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+
 body {
   font-family: Inter, Arial, sans-serif;
   background: #0b1220;
   color: #e5e7eb;
+  min-width: 320px;
 }
 
 button {
-  font-family: inherit;
+  font: inherit;
 }
 
-/* =========================================
-   MAIN DASHBOARD LAYOUT
-========================================= */
+button:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 3px;
+}
 
 .dashboard {
   display: flex;
@@ -34,26 +41,35 @@ button {
 
 .sidebar {
   width: 250px;
-  background: #111c2e;
+  min-height: 100vh;
+  height: 100vh;
   padding: 28px 20px;
+  background: #111c2e;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  overflow-y: auto;
 }
 
 .brand {
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 12px;
   color: #4ade80;
-  margin-bottom: 45px;
+  margin-bottom: 40px;
 }
 
 .brand h2 {
   font-size: 20px;
+  font-weight: 750;
 }
 
 .brand span {
+  display: block;
+  margin-top: 5px;
   font-size: 9px;
   color: #94a3b8;
   letter-spacing: 1px;
@@ -62,34 +78,47 @@ button {
 .sidebar nav {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
-.sidebar nav a {
-  padding: 13px;
-  border-radius: 8px;
+.nav-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
   color: #94a3b8;
+  text-align: left;
   cursor: pointer;
-  text-decoration: none;
   transition: 0.2s ease;
 }
 
-.sidebar nav a:hover {
+.nav-link:hover {
   background: #1a2b40;
-  color: #e5e7eb;
+  color: #f8fafc;
 }
 
-.sidebar nav a.active {
+.nav-link.active {
   background: #1e3a32;
   color: #4ade80;
+  border-color: #28533f;
 }
 
 .sidebar-footer {
   margin-top: auto;
+  padding-top: 20px;
   display: flex;
+  align-items: center;
   gap: 10px;
   color: #4ade80;
   font-size: 12px;
+}
+
+.mobile-menu-button {
+  display: none;
 }
 
 /* =========================================
@@ -102,6 +131,11 @@ button {
   padding: 30px;
 }
 
+.dashboard-section {
+  margin-bottom: 30px;
+  scroll-margin-top: 24px;
+}
+
 /* =========================================
    TOPBAR
 ========================================= */
@@ -111,11 +145,23 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  margin-bottom: 28px;
+  margin-bottom: 30px;
+  scroll-margin-top: 24px;
+}
+
+.page-kicker,
+.section-kicker {
+  display: block;
+  color: #38bdf8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  margin-bottom: 8px;
 }
 
 .topbar h1 {
-  font-size: 26px;
+  font-size: clamp(23px, 3vw, 30px);
+  color: #f8fafc;
 }
 
 .topbar p,
@@ -123,6 +169,7 @@ button {
   color: #94a3b8;
   margin-top: 7px;
   font-size: 13px;
+  line-height: 1.6;
 }
 
 .topbar-actions {
@@ -142,31 +189,35 @@ button {
 }
 
 /* =========================================
-   REFRESH BUTTON
+   BUTTONS
 ========================================= */
 
-.refresh-button {
-  display: flex;
+.refresh-button,
+.primary-button,
+.api-error button {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 11px 16px;
   border: 1px solid #38bdf8;
   border-radius: 8px;
-  background: transparent;
-  color: #38bdf8;
+  background: #102b40;
+  color: #7dd3fc;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
 }
 
 .refresh-button:hover:not(:disabled) {
   background: #38bdf8;
-  color: #0f172a;
+  color: #0b1220;
+  transform: translateY(-1px);
 }
 
-.refresh-button:disabled {
+.refresh-button:disabled,
+.primary-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -176,200 +227,352 @@ button {
 }
 
 @keyframes refresh-spin {
-  from {
-    transform: rotate(0deg);
-  }
-
   to {
     transform: rotate(360deg);
   }
 }
 
 /* =========================================
-   DASHBOARD OVERVIEW
+   SECTION HEADINGS
 ========================================= */
-
-.dashboard-overview {
-  margin-bottom: 28px;
-}
-
-/* =========================================
-   STATISTICS GRID
-========================================= */
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin: 24px 0;
-}
-
-/* =========================================
-   STATISTICS CARDS
-========================================= */
-
-.stat-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 22px;
-  background: #142238;
-  border: 1px solid #26364d;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-3px);
-  border-color: #4ade80;
-}
-
-.stat-info {
-  min-width: 0;
-}
-
-.stat-info span {
-  display: block;
-  font-size: 13px;
-  color: #94a3b8;
-}
-
-.stat-info h2 {
-  margin-top: 12px;
-  font-size: 28px;
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-.stat-info p {
-  margin-top: 8px;
-  font-size: 11px;
-  color: #94a3b8;
-}
-
-.stat-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: rgba(74, 222, 128, 0.1);
-  color: #4ade80;
-}
-
-/* =========================================
-   DASHBOARD UPDATE INFORMATION
-========================================= */
-
-.dashboard-update-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 22px;
-  color: #64748b;
-  font-size: 12px;
-}
-
-/* =========================================
-   LIVE STATUS
-========================================= */
-
-.live-status {
-  color: #4ade80;
-  font-size: 11px;
-  border: 1px solid #276749;
-  padding: 7px 12px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
-
-/* =========================================
-   API ERROR MESSAGE
-========================================= */
-
-.dashboard-error {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  margin: 12px 0 20px;
-  border: 1px solid #ef4444;
-  border-radius: 8px;
-  background: rgba(239, 68, 68, 0.1);
-  color: #fca5a5;
-  font-size: 13px;
-}
-
-.dashboard-error button {
-  padding: 8px 14px;
-  border: 1px solid #ef4444;
-  border-radius: 6px;
-  background: transparent;
-  color: #fca5a5;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: 0.2s ease;
-}
-
-.dashboard-error button:hover:not(:disabled) {
-  background: #ef4444;
-  color: #ffffff;
-}
-
-.dashboard-error button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* =========================================
-   MAP SECTION
-========================================= */
-
-.map-section {
-  background: #142238;
-  padding: 22px;
-  border-radius: 12px;
-  border: 1px solid #26364d;
-}
 
 .section-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
-  margin-bottom: 20px;
+  margin-bottom: 19px;
 }
 
 .section-heading h2 {
-  font-size: 19px;
+  font-size: 20px;
+  color: #f8fafc;
+}
+
+.section-tag,
+.live-status {
+  padding: 8px 12px;
+  border: 1px solid #28533f;
+  border-radius: 20px;
+  color: #4ade80;
+  background: #132b27;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.spectral-anchor {
+  scroll-margin-top: 24px;
+}
+
+/* =========================================
+   DASHBOARD STATISTICS
+========================================= */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px;
+  background: #142238;
+  border: 1px solid #26364d;
+  border-radius: 12px;
+  transition: 0.2s ease;
+}
+
+.stat-card:hover {
+  border-color: #4ade80;
+  transform: translateY(-3px);
+}
+
+.stat-info {
+  min-width: 0;
+}
+
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.stat-header svg {
+  color: #4ade80;
+  flex-shrink: 0;
+}
+
+.stat-card h2 {
+  margin-top: 16px;
+  font-size: 27px;
+  color: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.stat-info p {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #173b32;
+  color: #4ade80;
+}
+
+/* =========================================
+   FARM MONITORING & MAP
+========================================= */
+
+.map-section {
+  padding: 22px;
+  background: #142238;
+  border: 1px solid #26364d;
+  border-radius: 14px;
+  margin-bottom: 30px;
 }
 
 .map-container {
+  position: relative;
   width: 100%;
+  min-height: 450px;
   height: 480px;
+  margin-top: 18px;
   overflow: hidden;
+  border: 1px solid #2a405b;
+  border-radius: 12px;
+  background: #101d30;
+}
+
+.map-container > *,
+.map-container .mapboxgl-map {
+  width: 100%;
+  height: 100%;
+}
+
+.map-container .mapboxgl-canvas {
+  outline: none;
+}
+
+/* =========================================
+   PREDICTION SECTION
+========================================= */
+
+.prediction-section {
+  padding: 23px;
+  background: #142238;
+  border: 1px solid #26364d;
+  border-radius: 14px;
+  margin-bottom: 30px;
+}
+
+.prediction-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid #2a405b;
+  border-radius: 12px;
+  background: #101d30;
+}
+
+.prediction-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.prediction-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #173b32;
+  color: #4ade80;
+}
+
+.prediction-info h3 {
+  font-size: 15px;
+  color: #f8fafc;
+}
+
+.prediction-info p {
+  margin-top: 6px;
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.primary-button {
+  background: #166534;
+  border-color: #22c55e;
+  color: #dcfce7;
+  white-space: nowrap;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #22c55e;
+  color: #052e16;
+  transform: translateY(-1px);
+}
+
+.prediction-result {
+  margin-top: 17px;
+  padding: 20px;
+  border: 1px solid #276749;
+  border-radius: 12px;
+  background: #102b27;
+}
+
+.result-label {
+  color: #86efac;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.3px;
+}
+
+.prediction-result h2 {
+  margin-top: 10px;
+  color: #4ade80;
+  font-size: 25px;
+}
+
+.prediction-result p {
+  margin-top: 8px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.prediction-result .model-note {
+  padding-top: 10px;
+  border-top: 1px solid #28533f;
+  line-height: 1.6;
+  color: #fbbf24;
+}
+
+/* =========================================
+   HISTORICAL DATA
+========================================= */
+
+.history-section {
+  padding: 22px;
+  border: 1px solid #26364d;
+  border-radius: 14px;
+  background: #142238;
+  margin-bottom: 30px;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.history-card {
+  padding: 18px;
+  border: 1px solid #2a405b;
   border-radius: 10px;
+  background: #101d30;
+}
+
+.history-card span {
+  display: block;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.history-card strong {
+  display: block;
+  margin-top: 12px;
+  color: #4ade80;
+  font-size: 25px;
+}
+
+.history-note {
+  margin-top: 15px;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   API ERRORS
+========================================= */
+
+.api-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 20px;
+  padding: 13px 16px;
+  border: 1px solid #7f1d1d;
+  border-radius: 9px;
+  background: rgba(127, 29, 29, 0.2);
+  color: #fca5a5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.api-error button {
+  padding: 7px 10px;
+  border-color: #ef4444;
+  background: transparent;
+  color: #fca5a5;
+  white-space: nowrap;
+}
+
+.api-error button:hover {
+  background: #7f1d1d;
+}
+
+/* =========================================
+   DASHBOARD UPDATE INFO
+========================================= */
+
+.dashboard-update-info {
+  margin-top: 12px;
+  color: #64748b;
+  font-size: 11px;
 }
 
 /* =========================================
    FOOTER
 ========================================= */
 
-footer {
+.dashboard-footer {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 25px;
+  gap: 15px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid #26364d;
   color: #64748b;
   font-size: 11px;
 }
 
 /* =========================================
-   TABLET RESPONSIVENESS
+   RESPONSIVE DESIGN
 ========================================= */
 
 @media (max-width: 1100px) {
@@ -380,46 +583,56 @@ footer {
   .sidebar {
     width: 220px;
   }
-
-  .main-content {
-    padding: 24px;
-  }
 }
 
-/* =========================================
-   MOBILE RESPONSIVENESS
-========================================= */
-
-@media (max-width: 650px) {
+@media (max-width: 760px) {
   .dashboard {
-    flex-direction: column;
+    display: block;
   }
 
   .sidebar {
+    position: relative;
     width: 100%;
-    padding: 18px;
+    height: auto;
+    min-height: auto;
+    padding: 17px;
   }
 
   .brand {
-    margin-bottom: 22px;
+    margin-bottom: 18px;
+  }
+
+  .mobile-menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #17263b;
+    color: #e2e8f0;
+    cursor: pointer;
   }
 
   .sidebar nav {
-    flex-direction: row;
-    overflow-x: auto;
-    padding-bottom: 8px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
   }
 
-  .sidebar nav a {
-    white-space: nowrap;
+  .sidebar.sidebar-open nav {
+    display: flex;
   }
 
   .sidebar-footer {
     margin-top: 15px;
+    padding-top: 12px;
   }
 
   .main-content {
-    padding: 16px;
+    padding: 20px 16px;
   }
 
   .topbar {
@@ -432,49 +645,57 @@ footer {
     justify-content: space-between;
   }
 
-  .stats-grid {
+  .prediction-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .history-grid {
     grid-template-columns: 1fr;
   }
 
   .map-container {
-    height: 360px;
+    height: 400px;
+    min-height: 350px;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
   }
 
   .section-heading {
     align-items: flex-start;
-  }
-
-  footer {
     flex-direction: column;
   }
 
-  .dashboard-error {
-    flex-wrap: wrap;
-  }
-}
-
-/* =========================================
-   SMALL MOBILE DEVICES
-========================================= */
-
-@media (max-width: 380px) {
-  .main-content {
-    padding: 12px;
+  .topbar-actions {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
-  .topbar h1 {
-    font-size: 21px;
+  .map-section,
+  .prediction-section,
+  .history-section {
+    padding: 15px;
+  }
+
+  .map-container {
+    height: 340px;
+    min-height: 300px;
+  }
+
+  .dashboard-footer {
+    flex-direction: column;
+  }
+
+  .api-error {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .stat-card {
-    padding: 16px;
-  }
-
-  .stat-info h2 {
-    font-size: 24px;
-  }
-
-  .map-section {
-    padding: 15px;
+    padding: 18px;
   }
 }

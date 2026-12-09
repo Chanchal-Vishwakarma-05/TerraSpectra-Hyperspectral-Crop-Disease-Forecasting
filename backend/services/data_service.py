@@ -1,16 +1,17 @@
 
 import json
+import csv
 from pathlib import Path
 from typing import Any
 
 # Project paths
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 UPLOAD_DIR = PROJECT_ROOT / "uploads"
+RAW_DATA_DIR = PROJECT_ROOT / "ml-engine" / "data" / "raw"
+METADATA_FILE = RAW_DATA_DIR / "metadata.tab"
 
-# Keep the existing status file location so previous statuses are preserved.
 STATUS_FILE = PROJECT_ROOT / "dataset_status.json"
 
-# Prediction records will be stored here as the prediction module is developed.
 STORAGE_DIR = PROJECT_ROOT / "backend" / "storage"
 PREDICTIONS_FILE = STORAGE_DIR / "predictions.json"
 
@@ -21,7 +22,6 @@ STORAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def read_json_file(file_path: Path, default: Any) -> Any:
-    """Read a JSON file safely."""
     if not file_path.exists():
         return default
 
@@ -33,7 +33,6 @@ def read_json_file(file_path: Path, default: Any) -> Any:
 
 
 def write_json_file(file_path: Path, data: Any) -> None:
-    """Write JSON data to disk."""
     file_path.parent.mkdir(parents=True, exist_ok=True)
 
     with file_path.open("w", encoding="utf-8") as file:
@@ -48,7 +47,6 @@ def get_dataset_status() -> dict:
 def update_dataset_status(filename: str, status: str) -> None:
     safe_filename = Path(filename).name
     statuses = get_dataset_status()
-
     statuses[safe_filename] = status
     write_json_file(STATUS_FILE, statuses)
 
@@ -56,13 +54,12 @@ def update_dataset_status(filename: str, status: str) -> None:
 def remove_dataset_status(filename: str) -> None:
     safe_filename = Path(filename).name
     statuses = get_dataset_status()
-
     statuses.pop(safe_filename, None)
     write_json_file(STATUS_FILE, statuses)
 
 
 def get_dataset_counts() -> dict:
-    """Calculate dataset counts from files actually present in uploads/."""
+    """Count files uploaded through the dashboard."""
     statuses = get_dataset_status()
 
     datasets = [
@@ -71,14 +68,17 @@ def get_dataset_counts() -> dict:
     ]
 
     total = len(datasets)
+
     processed = sum(
         1 for file in datasets
         if statuses.get(file.name) == "processed"
     )
+
     failed = sum(
         1 for file in datasets
         if statuses.get(file.name) == "failed"
     )
+
     pending = total - processed - failed
 
     return {
@@ -89,8 +89,50 @@ def get_dataset_counts() -> dict:
     }
 
 
+def get_raw_dataset_stats() -> dict:
+    """Read statistics from the project's raw hyperspectral dataset."""
+
+    npz_files = []
+
+    if RAW_DATA_DIR.exists():
+        npz_files = [
+            file for file in RAW_DATA_DIR.glob("*.npz")
+            if file.is_file()
+        ]
+
+    metadata_records = 0
+    pathogen_classes = set()
+
+    if METADATA_FILE.exists():
+        try:
+            with METADATA_FILE.open(
+                "r", encoding="utf-8-sig", newline=""
+            ) as file:
+                reader = csv.DictReader(file, delimiter="\t")
+
+                for row in reader:
+                    if not row:
+                        continue
+
+                    if any(value for value in row.values() if value):
+                        metadata_records += 1
+
+                    pathogen = (row.get("pathogen") or "").strip()
+
+                    if pathogen:
+                        pathogen_classes.add(pathogen)
+
+        except (OSError, csv.Error):
+            pass
+
+    return {
+        "raw_hyperspectral_images": len(npz_files),
+        "metadata_records": metadata_records,
+        "pathogen_classes": len(pathogen_classes),
+    }
+
+
 def get_prediction_count() -> int:
-    """Count prediction records saved by the prediction service."""
     records = read_json_file(PREDICTIONS_FILE, [])
 
     if isinstance(records, list):
@@ -104,7 +146,6 @@ def get_prediction_count() -> int:
 
 
 def record_prediction(prediction: dict) -> None:
-    """Save one completed prediction record."""
     records = read_json_file(PREDICTIONS_FILE, [])
 
     if not isinstance(records, list):
@@ -115,10 +156,10 @@ def record_prediction(prediction: dict) -> None:
 
 
 def get_dashboard_counts() -> dict:
-    """Return live statistics for the dashboard."""
-    dataset_counts = get_dataset_counts()
+    """Return uploaded dataset and raw hyperspectral dataset statistics."""
 
     return {
-        **dataset_counts,
+        **get_dataset_counts(),
+        **get_raw_dataset_stats(),
         "total_predictions": get_prediction_count(),
     }

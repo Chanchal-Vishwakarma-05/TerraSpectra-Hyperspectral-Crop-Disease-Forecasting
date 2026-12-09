@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.routes.dataset import router as dataset_router
 from backend.routes.dashboard import router as dashboard_router
+from backend.routes.prediction import router as prediction_router
 
 app = FastAPI(
     title="TerraSpectra Backend",
@@ -10,6 +11,7 @@ app = FastAPI(
 )
 app.include_router(dataset_router)
 app.include_router(dashboard_router)
+app.include_router(prediction_router)
 
 app.add_middleware(
     CORSMiddleware,
