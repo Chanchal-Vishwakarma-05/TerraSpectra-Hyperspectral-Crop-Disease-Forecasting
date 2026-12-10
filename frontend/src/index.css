@@ -1,8 +1,4 @@
 
-/* =========================================
-   GLOBAL RESET
-========================================= */
-
 * {
   margin: 0;
   padding: 0;
@@ -18,7 +14,6 @@ body {
   font-family: Inter, Arial, sans-serif;
   background: #0b1220;
   color: #e5e7eb;
-  min-width: 320px;
 }
 
 button {
@@ -35,31 +30,28 @@ button:focus-visible {
   min-height: 100vh;
 }
 
-/* =========================================
-   SIDEBAR
-========================================= */
+/* SIDEBAR */
 
 .sidebar {
   width: 250px;
   min-height: 100vh;
-  height: 100vh;
-  padding: 28px 20px;
   background: #111c2e;
+  padding: 28px 20px;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   position: sticky;
   top: 0;
+  height: 100vh;
   z-index: 10;
-  overflow-y: auto;
 }
 
 .brand {
   display: flex;
-  align-items: center;
   gap: 12px;
+  align-items: center;
   color: #4ade80;
-  margin-bottom: 40px;
+  margin-bottom: 45px;
 }
 
 .brand h2 {
@@ -109,7 +101,6 @@ button:focus-visible {
 
 .sidebar-footer {
   margin-top: auto;
-  padding-top: 20px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -121,24 +112,13 @@ button:focus-visible {
   display: none;
 }
 
-/* =========================================
-   MAIN CONTENT
-========================================= */
+/* MAIN AREA */
 
 .main-content {
   flex: 1;
   min-width: 0;
   padding: 30px;
 }
-
-.dashboard-section {
-  margin-bottom: 30px;
-  scroll-margin-top: 24px;
-}
-
-/* =========================================
-   TOPBAR
-========================================= */
 
 .topbar {
   display: flex;
@@ -188,10 +168,6 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-/* =========================================
-   BUTTONS
-========================================= */
-
 .refresh-button,
 .primary-button,
 .api-error button {
@@ -210,7 +186,8 @@ button:focus-visible {
   transition: 0.2s ease;
 }
 
-.refresh-button:hover:not(:disabled) {
+.refresh-button:hover:not(:disabled),
+.primary-button:hover:not(:disabled) {
   background: #38bdf8;
   color: #0b1220;
   transform: translateY(-1px);
@@ -232,9 +209,12 @@ button:focus-visible {
   }
 }
 
-/* =========================================
-   SECTION HEADINGS
-========================================= */
+/* SECTIONS */
+
+.dashboard-section {
+  margin-bottom: 30px;
+  scroll-margin-top: 24px;
+}
 
 .section-heading {
   display: flex;
@@ -249,9 +229,8 @@ button:focus-visible {
   color: #f8fafc;
 }
 
-.section-tag,
-.live-status {
-  padding: 8px 12px;
+.section-tag {
+  padding: 7px 11px;
   border: 1px solid #28533f;
   border-radius: 20px;
   color: #4ade80;
@@ -261,41 +240,25 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-.spectral-anchor {
-  scroll-margin-top: 24px;
-}
-
-/* =========================================
-   DASHBOARD STATISTICS
-========================================= */
+/* STATISTICS */
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
-  margin-bottom: 30px;
 }
 
 .stat-card {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 22px;
   background: #142238;
   border: 1px solid #26364d;
+  padding: 22px;
   border-radius: 12px;
   transition: 0.2s ease;
 }
 
 .stat-card:hover {
-  border-color: #4ade80;
-  transform: translateY(-3px);
-}
-
-.stat-info {
-  min-width: 0;
+  border-color: #3b5878;
+  transform: translateY(-2px);
 }
 
 .stat-header {
@@ -313,74 +276,50 @@ button:focus-visible {
 }
 
 .stat-card h2 {
-  margin-top: 16px;
+  margin-top: 22px;
   font-size: 27px;
   color: #f8fafc;
   overflow-wrap: anywhere;
 }
 
-.stat-info p {
+.stat-card p {
   margin-top: 8px;
   font-size: 11px;
   color: #94a3b8;
   line-height: 1.5;
 }
 
-.stat-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: #173b32;
-  color: #4ade80;
-}
-
-/* =========================================
-   FARM MONITORING & MAP
-========================================= */
+/* FARM MONITORING */
 
 .map-section {
-  padding: 22px;
   background: #142238;
-  border: 1px solid #26364d;
+  padding: 22px;
   border-radius: 14px;
-  margin-bottom: 30px;
+  border: 1px solid #26364d;
 }
 
-.map-container {
-  position: relative;
-  width: 100%;
-  min-height: 450px;
-  height: 480px;
-  margin-top: 18px;
-  overflow: hidden;
-  border: 1px solid #2a405b;
-  border-radius: 12px;
-  background: #101d30;
+.live-status {
+  color: #4ade80;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid #276749;
+  background: #132b27;
+  padding: 8px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
 }
 
-.map-container > *,
-.map-container .mapboxgl-map {
-  width: 100%;
-  height: 100%;
+.spectral-anchor {
+  scroll-margin-top: 24px;
 }
 
-.map-container .mapboxgl-canvas {
-  outline: none;
-}
-
-/* =========================================
-   PREDICTION SECTION
-========================================= */
+/* PREDICTION */
 
 .prediction-section {
   padding: 23px;
   background: #142238;
   border: 1px solid #26364d;
   border-radius: 14px;
-  margin-bottom: 30px;
 }
 
 .prediction-card {
@@ -432,8 +371,6 @@ button:focus-visible {
 
 .primary-button:hover:not(:disabled) {
   background: #22c55e;
-  color: #052e16;
-  transform: translateY(-1px);
 }
 
 .prediction-result {
@@ -470,16 +407,13 @@ button:focus-visible {
   color: #fbbf24;
 }
 
-/* =========================================
-   HISTORICAL DATA
-========================================= */
+/* HISTORICAL DATA */
 
 .history-section {
   padding: 22px;
   border: 1px solid #26364d;
   border-radius: 14px;
   background: #142238;
-  margin-bottom: 30px;
 }
 
 .history-grid {
@@ -515,9 +449,7 @@ button:focus-visible {
   line-height: 1.6;
 }
 
-/* =========================================
-   API ERRORS
-========================================= */
+/* ERRORS */
 
 .api-error {
   display: flex;
@@ -546,19 +478,7 @@ button:focus-visible {
   background: #7f1d1d;
 }
 
-/* =========================================
-   DASHBOARD UPDATE INFO
-========================================= */
-
-.dashboard-update-info {
-  margin-top: 12px;
-  color: #64748b;
-  font-size: 11px;
-}
-
-/* =========================================
-   FOOTER
-========================================= */
+/* FOOTER */
 
 .dashboard-footer {
   display: flex;
@@ -571,9 +491,7 @@ button:focus-visible {
   font-size: 11px;
 }
 
-/* =========================================
-   RESPONSIVE DESIGN
-========================================= */
+/* RESPONSIVE */
 
 @media (max-width: 1100px) {
   .stats-grid {
@@ -599,7 +517,7 @@ button:focus-visible {
   }
 
   .brand {
-    margin-bottom: 18px;
+    margin-bottom: 15px;
   }
 
   .mobile-menu-button {
@@ -627,8 +545,7 @@ button:focus-visible {
   }
 
   .sidebar-footer {
-    margin-top: 15px;
-    padding-top: 12px;
+    margin-top: 16px;
   }
 
   .main-content {
@@ -653,11 +570,6 @@ button:focus-visible {
   .history-grid {
     grid-template-columns: 1fr;
   }
-
-  .map-container {
-    height: 400px;
-    min-height: 350px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -681,11 +593,6 @@ button:focus-visible {
     padding: 15px;
   }
 
-  .map-container {
-    height: 340px;
-    min-height: 300px;
-  }
-
   .dashboard-footer {
     flex-direction: column;
   }
@@ -693,9 +600,5 @@ button:focus-visible {
   .api-error {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .stat-card {
-    padding: 18px;
   }
 }
