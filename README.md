@@ -1,162 +1,159 @@
 # TerraSpectra
-### Hyperspectral Crop Disease Detection and Forecasting Platform
+### Hyperspectral Crop Disease Detection & Forecasting
 
-## 1. Project Overview
+An intelligent agricultural monitoring platform combining **hyperspectral imaging, machine learning, and geospatial visualization** to analyze crop health and support early disease detection.
 
-**TerraSpectra** is a precision agriculture project that aims to leverage hyperspectral imaging and machine learning to monitor crop health, identify disease-related spectral patterns, and support early crop disease forecasting.
+---
 
-The platform is designed to process hyperspectral datasets containing multiple spectral bands, extract meaningful features, and develop machine learning models for crop condition analysis.
+## Overview
 
-It combines geospatial visualization, backend data management, and machine learning capabilities into an integrated agricultural intelligence platform.
+TerraSpectra aims to transform hyperspectral satellite and field data into meaningful crop health insights. It processes multiple spectral bands to identify patterns associated with crop stress and disease, with the long-term goal of developing predictive models for early disease forecasting.
 
-## 2. Project Objectives
+The platform integrates dataset management, machine learning workflows, and an interactive geospatial dashboard.
+
+## Objectives
 
 - Analyze hyperspectral imagery for crop health monitoring.
-- Identify spectral variations associated with crop stress and diseases.
-- Develop machine learning models for crop disease detection.
-- Explore predictive approaches for early disease forecasting.
-- Visualize agricultural data through an interactive geospatial dashboard.
-- Support data-driven decisions in precision agriculture.
+- Identify spectral patterns associated with crop stress and diseases.
+- Develop machine learning models for disease detection.
+- Explore early crop disease forecasting.
+- Visualize crop conditions through interactive geospatial maps.
+- Support data-driven agricultural decisions.
 
-## 3. Technology Stack
+## Technology Stack
 
-| Component | Technologies |
+| Area | Technologies |
 |---|---|
-| Programming Language | Python, JavaScript |
+| Programming | Python, JavaScript |
 | Data Processing | NumPy, Pandas |
-| Data Visualization | Matplotlib |
+| Visualization | Matplotlib |
 | Machine Learning | Scikit-learn, PyTorch |
 | Geospatial Processing | Rasterio, GDAL |
 | Backend | FastAPI |
 | Frontend | React, Vite |
-| Mapping & Visualization | Mapbox, Deck.gl |
-| Development Tools | Jupyter Notebook, VS Code, Git, GitHub |
+| Mapping | Mapbox, Deck.gl |
+| Development | Jupyter Notebook, VS Code, Git, GitHub |
 
-## 4. Project Workflow
+## System Architecture
 
-The proposed workflow consists of the following stages:
+TerraSpectra consists of three primary components:
 
-1. **Dataset Collection:** Collect hyperspectral imagery and associated crop information.
-2. **Data Preprocessing:** Perform data cleaning, normalization, noise reduction, and spectral data preparation.
-3. **Exploratory Data Analysis:** Analyze spectral distributions, band relationships, and crop-condition patterns.
-4. **Feature Extraction:** Identify informative spectral bands and extract relevant features.
-5. **Model Development:** Train machine learning and deep learning models for crop disease detection.
-6. **Model Evaluation:** Evaluate model performance using suitable classification and prediction metrics.
-7. **Geospatial Visualization:** Display crop conditions and prediction results on an interactive farm map.
+**1. Frontend**
+- Interactive agricultural dashboard.
+- Geospatial farm visualization.
+- Dataset and crop health monitoring.
+- Prediction result display.
 
-## 5. System Architecture
+**2. Backend**
+- REST API development using FastAPI.
+- Dataset upload and management.
+- File validation and metadata inspection.
+- Processing status and dashboard statistics.
 
-TerraSpectra is structured into three major components:
+**3. ML Engine**
+- Hyperspectral data preprocessing.
+- Spectral feature extraction.
+- Machine learning model development.
+- Model evaluation and prediction.
 
-### Backend
-Responsible for application APIs, dataset operations, file validation, processing requests, and dashboard statistics.
-
-### Frontend
-Provides an interactive dashboard for dataset monitoring, geospatial visualization, crop health analysis, and displaying prediction results.
-
-### ML Engine
-Handles hyperspectral data preprocessing, spectral feature extraction, model development, training, evaluation, and prediction generation.
-
-### Overall Workflow
+### Processing Workflow
 
 ```text
-          Hyperspectral Dataset
-                   |
-                   v
-          Backend (FastAPI)
-                   |
-          Dataset Management
-                   |
-                   v
-          ML Processing Engine
-                   |
-          Preprocessing & Feature
-                Extraction
-                   |
-                   v
-          ML Model Development
-                   |
-             Predictions
-                   |
-                   v
-          Frontend Dashboard
-                   |
-          Geospatial Visualization
+Hyperspectral Data
+        |
+        v
+Dataset Management (FastAPI)
+        |
+        v
+Data Preprocessing
+        |
+        v
+Spectral Feature Extraction
+        |
+        v
+Machine Learning Models
+        |
+        v
+Disease Prediction
+        |
+        v
+Interactive Dashboard
+        |
+        v
+Geospatial Visualization
 ```
 
-## 6. Dataset Management
+## Project Workflow
 
-The backend provides dataset management functionality, including:
+1. **Dataset Collection** – Acquire hyperspectral imagery and crop information.
+2. **Preprocessing** – Clean, normalize, and prepare spectral data.
+3. **Exploratory Analysis** – Study spectral distributions and band relationships.
+4. **Feature Extraction** – Identify informative spectral characteristics.
+5. **Model Development** – Train machine learning and deep learning models.
+6. **Model Evaluation** – Assess model performance using suitable metrics.
+7. **Visualization** – Display crop health information and predictions on farm maps.
 
-- Uploading hyperspectral datasets.
-- Validating supported file formats.
-- Listing available datasets.
-- Deleting uploaded datasets.
-- Tracking dataset processing status.
-- Retrieving dashboard statistics.
-- Accessing raster metadata for supported GeoTIFF datasets.
-- Initiating dataset preprocessing.
+## Dataset Management
 
-Supported dataset formats may include:
-- `.tif` and `.tiff`
-- `.h5` and `.hdf5`
+The backend is designed to support:
+
+- Hyperspectral dataset uploads.
+- File validation.
+- Dataset listing and deletion.
+- Dataset processing status tracking.
+- Raster metadata inspection.
+- Dataset preprocessing.
+- Dashboard statistics.
+
+**Supported file formats (planned or partially integrated):**
+- `.tif` / `.tiff`
+- `.h5` / `.hdf5`
 - `.nc`
 
-*Actual processing support depends on the implemented format-specific pipeline.*
+Actual processing support depends on the implemented format-specific pipeline.
 
-## 7. API Endpoints
+## API Endpoints
 
-The backend exposes REST API endpoints for application operations.
-
-| Endpoint | Method | Description |
+| Endpoint | Method | Function |
 |---|---|---|
-| `/` | GET | Check backend availability |
-| `/health` | GET | Check API health |
-| `/dashboard/stats` | GET | Retrieve dashboard statistics |
-| `/dataset/list` | GET | Retrieve uploaded datasets |
-| `/dataset/metadata/{filename}` | GET | Retrieve raster metadata |
-| `/dataset/process/{filename}` | POST | Start dataset preprocessing |
-| `/prediction/predict` | POST | Generate a prediction |
+| `/` | GET | Backend status |
+| `/health` | GET | API health check |
+| `/dashboard/stats` | GET | Dashboard statistics |
+| `/dataset/list` | GET | List uploaded datasets |
+| `/dataset/metadata/{filename}` | GET | Raster metadata |
+| `/dataset/process/{filename}` | POST | Dataset preprocessing |
+| `/prediction/predict` | POST | Crop disease prediction |
 
-*Endpoint availability depends on the routers and services currently integrated into the backend.*
+Refer to the FastAPI documentation at `/docs` for the endpoints currently registered.
 
-## 8. Expected Outcomes
+## Development Status
 
-- Effective analysis of multidimensional hyperspectral data.
-- Identification of spectral characteristics associated with crop stress.
-- Development of machine learning models for crop disease classification.
-- Exploration of early disease forecasting techniques.
-- Interactive visualization of crop health information.
-- A foundation for data-driven precision agriculture.
+**Current Phase: Frontend and Backend Integration**
 
-## 9. Future Enhancements
+- [x] Project structure and environment setup
+- [x] React dashboard development
+- [x] FastAPI backend setup
+- [x] Interactive map integration
+- [x] Dataset management API development
+- [x] Dashboard statistics integration
+- [ ] Complete hyperspectral preprocessing pipeline
+- [ ] ML model training and evaluation
+- [ ] Validated crop disease prediction
+- [ ] Disease forecasting and risk visualization
 
-- Integration of real-world hyperspectral satellite and field datasets.
-- Advanced spectral preprocessing and dimensionality reduction.
-- Implementation of 3D-CNN and Vision Transformer architectures.
-- Crop disease risk mapping and forecasting.
+*Disease detection and forecasting are development objectives. Predictive performance requires validation using real, labelled hyperspectral datasets.*
+
+## Future Enhancements
+
+- Integration of real-world hyperspectral datasets.
+- Advanced spectral analysis and dimensionality reduction.
+- 3D-CNN and Vision Transformer model development.
+- Crop disease risk mapping.
 - Historical crop health monitoring.
-- Model performance comparison and evaluation.
 - Interactive spectral band visualization.
-- Scalable processing for large geospatial datasets.
+- Scalable geospatial data processing.
 
-## 10. Current Development Status
-
-**Development Phase:** Initial implementation and backend–frontend integration.
-
-Current development activities include:
-
-- Project architecture and environment setup.
-- React-based dashboard development.
-- Interactive geospatial map integration.
-- FastAPI backend implementation.
-- Hyperspectral dataset management.
-- Raster metadata inspection and preprocessing integration.
-- Dynamic dashboard statistics.
-
-**Note:** Disease detection and forecasting capabilities are under development. Actual predictive performance will need to be validated using real, labelled hyperspectral datasets.
-
-## 11. How to Run the Project
+## Getting Started
 
 ### Prerequisites
 
@@ -164,24 +161,26 @@ Current development activities include:
 - Node.js and npm
 - Git
 
-### Start the Backend
+### 1. Clone the Repository
 
-From the project root directory:
+```bash
+git clone <repository-url>
+cd TerraSpectra
+```
+
+### 2. Start the Backend
 
 ```bash
 python -m pip install -r backend/requirements.txt
+
 python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Backend API:
+Backend: `http://127.0.0.1:8000`
 
-`http://127.0.0.1:8000`
+API Documentation: `http://127.0.0.1:8000/docs`
 
-Interactive API documentation:
-
-`http://127.0.0.1:8000/docs`
-
-### Start the Frontend
+### 3. Start the Frontend
 
 Open another terminal:
 
@@ -191,12 +190,14 @@ npm install
 npm run dev
 ```
 
-Frontend application:
+Frontend: `http://localhost:5173`
 
-`http://localhost:5173`
+## Project Vision
 
-## 12. Project Vision
+TerraSpectra aims to combine remote sensing, machine learning, and geospatial intelligence to improve agricultural monitoring.
 
-TerraSpectra aims to bridge hyperspectral remote sensing, machine learning, and geospatial intelligence to build a smarter approach to agricultural monitoring.
+By converting complex hyperspectral data into actionable crop health insights, the project seeks to contribute to early disease awareness, precision agriculture, and more informed farming decisions.
 
-By transforming complex spectral data into meaningful crop health insights, the platform seeks to contribute to more informed agricultural decisions and sustainable farming practices.
+---
+
+**TerraSpectra | Intelligent Insights for Precision Agriculture**
