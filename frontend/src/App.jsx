@@ -456,6 +456,14 @@ export default function App() {
             Detailed historical records are not currently provided by the
             dashboard statistics endpoint.
           </p>
+          <div className="dataset-info">
+  <h3>Hyperspectral Dataset Information</h3>
+  <p>Total Images: 3</p>
+  <p>Image Size: 512 × 512</p>
+  <p>Spectral Bands: 204</p>
+  <p>Metadata Records: 904</p>
+  <p>Pathogen Classes: 3</p>
+</div>
         </section>
 
         {/* FOOTER */}
